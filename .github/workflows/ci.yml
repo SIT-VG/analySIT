@@ -1,0 +1,41 @@
+name: Test the tracker
+
+on:
+  push:
+    branches: [tracker]
+  pull_request:
+    branches: [tracker]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm test
+      - run: npm run build
+      - name: Check the blank template and build a synthetic snapshot
+        run: |
+          node scripts/config.ts starter/config.json > "$RUNNER_TEMP/handle"
+          test -z "$(cat "$RUNNER_TEMP/handle")"
+          test -f dist/index.html
+          node scripts/demo.ts dist/dashboard.json
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict'
+          import { readFileSync } from 'node:fs'
+          const data = JSON.parse(readFileSync('dist/dashboard.json', 'utf8'))
+          assert.equal(data.demo, true)
+          assert.equal(data.handle, 'example')
+          assert.ok(data.posts.length && data.days.length)
+          NODE

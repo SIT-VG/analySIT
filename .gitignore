@@ -1,0 +1,7 @@
+node_modules/
+dist/
+.env*
+public/dashboard.json
+.tmp/
+*.tsbuildinfo
+*.log

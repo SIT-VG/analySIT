@@ -1,0 +1,107 @@
+name: Collect and publish Instagram activity
+
+on:
+  workflow_call:
+    inputs:
+      demo:
+        description: Generate synthetic data for the project demonstration only
+        type: boolean
+        default: false
+    secrets:
+      APIFY_TOKEN:
+        description: Club's Apify API token, required for live collection
+        required: false
+
+permissions: {}
+
+jobs:
+  collect:
+    if: >-
+      github.repository != 'SIT-VG/analySIT' &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      contains(fromJSON('["push","schedule","workflow_dispatch"]'), github.event_name)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    outputs:
+      snapshot: ${{ steps.save.outputs.snapshot }}
+    steps:
+      # The release supplies all executable code. The club supplies only JSON.
+      - name: Check out the selected tracker release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - name: Read the club configuration and previous snapshot
+        id: prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEMO: ${{ inputs.demo }}
+        run: node scripts/workflow-data.ts prepare
+      - name: Collect public Instagram metrics
+        if: steps.prepare.outputs.handle != '' && !inputs.demo
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: node scripts/collect.ts "$RUNNER_TEMP/config.json" "$RUNNER_TEMP/previous.json" "$RUNNER_TEMP/dashboard.json"
+      - name: Generate the demonstration snapshot
+        if: steps.prepare.outputs.handle != '' && inputs.demo
+        run: node scripts/demo.ts "$RUNNER_TEMP/dashboard.json"
+      - name: Save the snapshot on the club's data branch
+        if: steps.prepare.outputs.handle != ''
+        id: save
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/workflow-data.ts save
+
+  build:
+    needs: collect
+    if: needs.collect.outputs.snapshot != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Check out the selected tracker release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: ${{ job.workflow_repository }}
+          ref: ${{ job.workflow_sha }}
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+      - run: npm ci
+      - run: npm run build
+      - name: Include only the snapshot collected by this run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SNAPSHOT: ${{ needs.collect.outputs.snapshot }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/contents/dashboard.json?ref=$SNAPSHOT" \
+            -H 'Accept: application/vnd.github.raw+json' > dist/dashboard.json
+          node -e "JSON.parse(require('node:fs').readFileSync('dist/dashboard.json', 'utf8'))"
+      - uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publish.outputs.page_url }}
+    steps:
+      - name: Publish the dashboard
+        id: publish
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
