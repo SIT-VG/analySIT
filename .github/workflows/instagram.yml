@@ -1,0 +1,25 @@
+name: Update Instagram dashboard
+
+on:
+  push:
+    paths: [config.json, .github/workflows/instagram.yml]
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: instagram-dashboard
+  cancel-in-progress: false
+
+jobs:
+  update:
+    if: github.repository != 'SIT-VG/analySIT' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    permissions:
+      contents: write
+      pages: write
+      id-token: write
+    uses: SIT-VG/analySIT/.github/workflows/tracker.yml@971992536c0e92ed02feab8eceaef6d935456ba9 # v1.0.0
+    secrets:
+      APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
