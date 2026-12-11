@@ -1,6 +1,7 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { CollectorError, failRun, readHandle } from './config.ts'
 import { buildDashboard } from './history.ts'
+import { imageSources } from './image-sources.ts'
 
 const endpoint = 'https://api.apify.com/v2/actors/apify~instagram-profile-scraper/run-sync-get-dataset-items'
 
@@ -54,6 +55,11 @@ async function collect(): Promise<void> {
     ? JSON.parse(await readFile(fixture, 'utf8'))
     : await fetchProfile(handle, process.env.APIFY_TOKEN ?? '')
   const dashboard = buildDashboard(handle, response, previous)
+  // Signed CDN URLs are short-lived. Only the token-free preview step needs them.
+  const sourcesFile = process.env.ANALYSIT_IMAGE_SOURCES
+  if (sourcesFile) {
+    await writeFile(sourcesFile, JSON.stringify(imageSources(response, dashboard)), {mode: 0o600})
+  }
   await writeFile(output, JSON.stringify(dashboard, null, 2) + '\n')
 }
 

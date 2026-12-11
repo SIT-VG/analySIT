@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+  <title>Tennis ball and racket on a blue court</title>
+  <path fill="#316ccb" d="M0 0h480v480H0z"/>
+  <path fill="#254c9b" d="m0 340 480-151v291H0z"/>
+  <path d="m0 340 480-151M42 0l153 480" fill="none" stroke="#ffefcf" stroke-width="11"/>
+  <g transform="translate(294 169) rotate(33)">
+    <path d="M-97 99Q-14 195-13 236h26q2-44 84-137" fill="none" stroke="#102f51" stroke-width="21"/>
+    <path d="M0 236v211" stroke="#102f51" stroke-width="43"/>
+    <path d="M0 240v211" stroke="#ff7541" stroke-width="27" stroke-dasharray="20 4"/>
+    <ellipse rx="126" ry="165" fill="#19477e" stroke="#102f51" stroke-width="31"/>
+    <g fill="none" stroke="#a6d2e2" stroke-width="3.5">
+      <path d="M-96-108v216M-72-136v272M-48-155v310M-24-163v326M0-165v330M24-163v326M48-155v310M72-136v272M96-108v216"/>
+      <path d="M-67-140H67M-94-112H94M-111-84h222M-120-56h240M-125-28h250M-126 0h252M-125 28h250M-120 56h240M-111 84h222M-94 112H94M-67 140H67"/>
+    </g>
+    <ellipse rx="127" ry="166" fill="none" stroke="#fff1cd" stroke-width="11"/>
+  </g>
+  <circle cx="166" cy="253" r="102" fill="#102f51"/>
+  <circle cx="150" cy="231" r="102" fill="#d7ef44"/>
+  <path d="M50 218c60 8 101-25 102-88m99 109c-62-9-112 29-110 93" stroke="#fff8d9" stroke-width="13" fill="none"/>
+  <path d="m44 121 34 17M101 59l14 39M17 154l27 3" stroke="#d7ef44" stroke-width="8" fill="none"/>
+</svg>

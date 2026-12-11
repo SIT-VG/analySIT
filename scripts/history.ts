@@ -17,7 +17,7 @@ function timestamp(value: unknown): string | null {
   return Number.isFinite(time) ? new Date(time).toISOString() : null
 }
 
-function postFrom(item: unknown, updatedAt: string): Post | null {
+export function postFrom(item: unknown, updatedAt: string): Post | null {
   if (!isRecord(item)) return null
   const publishedAt = timestamp(item.timestamp)
   if (!publishedAt || publishedAt > updatedAt) return null
@@ -29,14 +29,15 @@ function postFrom(item: unknown, updatedAt: string): Post | null {
     : null
   const id = item.shortCode ?? link?.[2]
   if (typeof id !== 'string' || !codePattern.test(id)) return null
-  const reel = link?.[1] === 'reel' || item.productType === 'clips' || item.type === 'Reel'
+  const sourcePath = link?.[2] === id ? link[1] : null
+  const reel = sourcePath === 'reel' || item.productType === 'clips' || item.type === 'Reel'
   const type = reel ? 'Reel' : item.type === 'Sidecar' || item.type === 'Carousel' ? 'Carousel'
     : item.type === 'Image' || item.type === 'Video' ? item.type : 'Post'
   const text = typeof item.caption === 'string' ? item.caption.trim().replace(/\s+/gu, ' ') : ''
   const chars = Array.from(text)
   return {
     id,
-    url: 'https://www.instagram.com/' + (reel ? 'reel' : 'p') + '/' + id + '/',
+    url: 'https://www.instagram.com/' + (sourcePath ?? (reel ? 'reel' : 'p')) + '/' + id + '/',
     publishedAt,
     type,
     caption: chars.length > 180 ? chars.slice(0, 179).join('') + '…' : text,

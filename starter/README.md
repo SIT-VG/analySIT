@@ -1,6 +1,6 @@
 # analySIT
 
-Check when your club last posted on Instagram, compare engagement across recent posts and follow posting frequency and follower growth. Each club has its own public GitHub Pages site.
+Check when your club last posted on Instagram, compare engagement across recent posts and follow posting frequency and follower growth. Select a thumbnail or **View on Instagram** to open the original post in a new tab. Each club has its own public GitHub Pages site.
 
 Created by the **Vanguard from the Sports pillar**. This template has no affiliation with any individual club.
 
@@ -13,6 +13,8 @@ Use one public Instagram account per repository. You need permission to collect 
 [Meta requires permission for automated collection](https://about.fb.com/news/2021/04/how-we-combat-scraping/). This tracker uses [Apify’s Instagram Profile Scraper](https://apify.com/apify/instagram-profile-scraper), an independent service. Its authorisation from Meta has not been verified. Confirm the applicable permissions before enabling collection.
 
 **This site is public.** The workflow publishes the handle, follower and post counts, recent caption excerpts, post links, dates, types and engagement counts. It keeps days and post dates for up to 90 days in the current snapshot. Older versions, including removed captions, remain accessible in the Git history of the public `data` branch. Apify also processes and stores the original results under its own account settings. Keep private records out of this repository.
+
+The dashboard also publishes small square previews of recent public posts. Make sure your club can republish these images. The workflow strips image metadata and publishes only resized covers. It keeps the original image addresses and image files out of the Git history. GitHub retains the temporary thumbnail artefact for one day. Copies on the site remain visible until the next successful deployment replaces them or you unpublish the site.
 
 ## Publish your dashboard
 
@@ -38,6 +40,8 @@ Open **Actions → Update Instagram dashboard**. When the deployment succeeds, o
 The **7, 30 and 90 day** controls apply to the activity trends. Use the table button beside each chart to read the values. Sort the recent posts by date, likes or comments. All dates and times use Singapore time.
 
 The first collection shows available recent posts immediately. It cannot reconstruct earlier follower counts. The service samples up to 12 profile posts at a time, so it can miss posts between checks, releases outside the grid and posts removed before a check. A carousel counts once. Stories, private posts, individual comments and follower lists are excluded.
+
+Carousels show the cover or first image. Videos and Reels use a still image. If an image is missing, the post type icon and Instagram link remain available. The sample dashboard uses illustrations and fictional posts, so it has no external post links.
 
 ## Updates and operating costs
 

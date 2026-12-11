@@ -2,7 +2,7 @@ import { appendFile, readFile, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 import { CollectorError, failRun, readHandle } from './config.ts'
 
-// Keep the write-capable job free of npm dependencies and never execute club code.
+// Steps with GitHub credentials use only Node built-ins and never execute club code.
 export async function run(
   task: string,
   env: NodeJS.ProcessEnv,

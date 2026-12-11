@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+  <title>Lane four on the bend of a running track</title>
+  <path fill="#ec4928" d="M0 0h480v480H0z"/>
+  <path fill="#d73522" d="M0 480v-6A474 474 0 0 0 474 0h6v480z"/>
+  <path fill="#ff6031" d="M0 210A210 210 0 0 0 210 0h264A474 474 0 0 1 0 474z"/>
+  <path fill="#ed4423" d="M0 255A255 255 0 0 0 255 0h144A399 399 0 0 1 0 399z"/>
+  <path fill="#08483d" d="M0 0h126A126 126 0 0 1 0 126z"/>
+  <g fill="none" stroke="#ffefd4" stroke-width="6">
+    <path d="M0 126A126 126 0 0 0 126 0M0 255A255 255 0 0 0 255 0M0 399A399 399 0 0 0 399 0M0 540A540 540 0 0 0 540 0"/>
+    <path d="m150 34 67 15m191 44 94 21M44 185l10 43m47 196 22 93"/>
+  </g>
+  <path fill="#fff9ed" fill-rule="evenodd" transform="translate(233 230) rotate(-44) skewX(-8)"
+    d="M-40 6 6-52h29V8h12v21H35v23H9V29h-49zm25 2H9v-31z"/>
+  <path fill="none" stroke="#ffefd4" stroke-width="6" d="m253 72 122 35m-254 264-37-113"/>
+  <path fill="none" stroke="#1e6950" stroke-width="12" d="M0 97A97 97 0 0 0 97 0"/>
+</svg>

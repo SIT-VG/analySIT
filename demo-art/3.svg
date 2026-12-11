@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+  <title>Blue and gold volleyball above the net</title>
+  <path fill="#ef6f58" d="M0 0h480v480H0z"/>
+  <path fill="#923b4e" d="m0 216 480 152v112H0z"/>
+  <g transform="translate(0 225) skewY(17)" fill="none" stroke="#291f40">
+    <path stroke-width="5" d="M30 0v260M90 0v260M150 0v260M210 0v260M270 0v260M330 0v260M390 0v260M450 0v260M0 53h480M0 113h480M0 173h480M0 233h480"/>
+    <path stroke="#ffeac6" stroke-width="24" d="M0 0h480"/>
+  </g>
+  <g transform="translate(243 205) rotate(-18)">
+    <circle cx="10" cy="23" r="169" fill="#272449"/>
+    <circle r="167" fill="#fff1d3"/>
+    <g stroke="#202951" stroke-linejoin="round" stroke-width="7">
+      <path fill="#f9bb2d" d="M0 0Q66-67 0-168A168 168 0 0 1 145.5 84Q25 91 0 0z"/>
+      <path fill="#295cb1" d="M0 0Q66-67 0-168A168 168 0 0 1 145.5 84Q25 91 0 0z" transform="rotate(120)"/>
+      <path fill="#fff1d3" d="M0 0Q66-67 0-168A168 168 0 0 1 145.5 84Q25 91 0 0z" transform="rotate(240)"/>
+      <path fill="none" d="M77-149Q145-30 55 62M156-63Q160 9 110 82"/>
+      <path fill="none" d="M77-149Q145-30 55 62M156-63Q160 9 110 82" transform="rotate(120)"/>
+      <path fill="none" d="M77-149Q145-30 55 62M156-63Q160 9 110 82" transform="rotate(240)"/>
+    </g>
+  </g>
+</svg>

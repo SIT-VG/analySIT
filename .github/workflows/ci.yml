@@ -31,6 +31,7 @@ jobs:
           test -z "$(cat "$RUNNER_TEMP/handle")"
           test -f dist/index.html
           node scripts/demo.ts dist/dashboard.json
+          node scripts/thumbnails.ts dist/dashboard.json
           node --input-type=module <<'NODE'
           import assert from 'node:assert/strict'
           import { readFileSync } from 'node:fs'
@@ -38,4 +39,8 @@ jobs:
           assert.equal(data.demo, true)
           assert.equal(data.handle, 'example')
           assert.ok(data.posts.length && data.days.length)
+          for (const post of data.posts) {
+            assert.match(post.thumbnail, /^thumbnails\/[a-f0-9]{24}\.webp$/)
+            assert.equal(readFileSync('dist/' + post.thumbnail).toString('ascii', 8, 12), 'WEBP')
+          }
           NODE

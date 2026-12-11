@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="480" viewBox="0 0 480 480">
+  <title>Shuttlecock in flight</title>
+  <path fill="#243359" d="M0 0h480v480H0z"/>
+  <circle cx="385" cy="92" r="256" fill="#91bf53"/>
+  <circle cx="385" cy="92" r="208" fill="#c6e957"/>
+  <g stroke="#c6e957" stroke-width="8">
+    <path d="m24 319 67-92m-24 5 77-103M202 451l78-55m-11-3 83-58"/>
+  </g>
+  <g transform="translate(151 329) rotate(45)">
+    <path d="M-55-25-154-298q-2-48 47-26 13-31 50-2 25-35 55-2 26-33 55 2 38-29 53 2 48-22 48 26L55-25z" fill="#fff3d5" stroke="#243359" stroke-width="9"/>
+    <path d="M-103-319-49-153l-62-61m56-106 36 170-59-55m76-115L0-148m57-173L18-149l60-56m27-113L51-155l58-55" stroke="#599f92" stroke-width="6" fill="none"/>
+    <path d="M-115-190q113 40 230 0M-94-130q94 36 188 0" stroke="#243359" stroke-width="10" fill="none"/>
+    <path d="m-78-168 48 138m-8-129L-12-28M2-160v132m39-131L12-28m68-141L31-28" stroke="#243359" stroke-width="7"/>
+    <path d="M-61-52H61V3a61 61 0 0 1-122 0z" fill="#ffb43a" stroke="#243359" stroke-width="9"/>
+    <path d="M-61-24H61" stroke="#243359" stroke-width="16"/>
+  </g>
+</svg>

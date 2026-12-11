@@ -1,14 +1,14 @@
 {
   "name": "analysit",
   "private": true,
-  "version": "1.0.0",
+  "version": "1.1.0",
   "type": "module",
   "engines": {
     "node": ">=22.20.0"
   },
   "scripts": {
     "dev": "vite",
-    "demo": "node scripts/demo.ts public/dashboard.json && vite",
+    "demo": "node scripts/demo.ts public/dashboard.json && node scripts/thumbnails.ts public/dashboard.json && vite",
     "test": "node --test tests/*.test.ts scripts/workflow-data.test.ts",
     "check": "tsc --noEmit",
     "build": "npm run check && vite build",
@@ -21,7 +21,8 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "react-is": "19.3.1",
-    "recharts": "3.11.3"
+    "recharts": "3.11.3",
+    "sharp": "0.35.6"
   },
   "devDependencies": {
     "@types/node": "24.19.5",

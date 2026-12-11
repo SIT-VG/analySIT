@@ -1,6 +1,8 @@
 export interface Post {
   id: string
   url: string
+  /** Relative to the Pages site. Older snapshots and unavailable covers omit this. */
+  thumbnail?: string
   caption: string
   publishedAt: string
   type: 'Image' | 'Video' | 'Carousel' | 'Reel' | 'Post'

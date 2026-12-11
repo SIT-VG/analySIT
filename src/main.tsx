@@ -47,23 +47,43 @@ function Nav() {
   </nav>
 }
 
+function Cover({post, featured = false}: {post: Post, featured?: boolean}) {
+  const [failed, setFailed] = useState(false)
+  const Icon = typeIcons[post.type]
+  const src = post.thumbnail
+  if (!src || failed || !/^thumbnails\/[a-f0-9]{24}\.webp$/.test(src)) {
+    return <span className="cover missing" title="Thumbnail unavailable"><Icon size={featured ? 28 : 20} aria-hidden="true"/></span>
+  }
+  return <img className="cover" src={'./' + src} width={320} height={320} alt=""
+    loading={featured ? 'eager' : 'lazy'} decoding="async" onError={() => setFailed(true)}/>
+}
+
 function Latest({post, now, demo}: {post?: Post, now:number, demo?:boolean}) {
+  const cover = post && <Cover key={post.id + post.thumbnail} post={post} featured/>
   return <section className="latest" aria-labelledby="last-post">
     <svg className="tracks" viewBox="0 0 240 180" aria-hidden="true">
       {Array.from({length:9}, (_,i) => <path key={i} d="M248 -28 C135 -28 165 120 38 120 L-62 120"
         transform={'translate(' + i*7 + ',' + i*7 + ')'} fill="none" stroke="currentColor" strokeWidth="1.2"/>)}
     </svg>
-    <h2 id="last-post"><Clock3 size={17}/>Time since last post</h2>
+    <div className="latest-top">
+      <div>
+        <h2 id="last-post"><Clock3 size={17}/>Time since last post</h2>
+        {post && <>
+          <div className="elapsed">{since(post.publishedAt, now)}</div>
+          <p className="when"><time dateTime={post.publishedAt}>{dateTime(post.publishedAt)} SGT</time></p>
+        </>}
+      </div>
+      {post && (demo ? cover : <a className="cover-link" href={post.url} {...external}
+        aria-label="Open the latest post on Instagram in a new tab">{cover}</a>)}
+    </div>
     {post ? <>
-      <div className="elapsed">{since(post.publishedAt, now)}</div>
-      <p className="when"><time dateTime={post.publishedAt}>{dateTime(post.publishedAt)} SGT</time></p>
       <div className="latest-detail">
         <p>{post.caption || post.type + ' without a caption'}</p>
         <div className="latest-actions">
           <span aria-label={count(post.likes) + ' likes'}><Heart size={16}/>{count(post.likes)}</span>
           <span aria-label={count(post.comments) + ' comments'}><MessageCircle size={16}/>{count(post.comments)}</span>
           {demo ? <a href="#recent">See sample posts <ArrowDown size={14}/></a>
-            : <a href={post.url} {...external}>View post <ArrowUpRight size={16}/></a>}
+            : <a href={post.url} {...external}>View on Instagram <ArrowUpRight size={16}/></a>}
         </div>
       </div>
     </> : <div className="no-post"><strong>No posts yet</strong><p>The most recent public post will appear here after the next successful check.</p></div>}
@@ -116,15 +136,18 @@ function Posts({data}: {data:Snapshot}) {
         <table aria-label="Recent Instagram posts">
           <thead><tr><th scope="col">Post</th><th scope="col">Published (SGT)</th><th scope="col">Likes</th><th scope="col">Comments</th></tr></thead>
           <tbody>{ordered.map(post => {
-            const Icon = typeIcons[post.type]
-            const text = post.caption || 'No caption'
+            const preview = <>
+              <Cover key={post.id + post.thumbnail} post={post}/>
+              <span className="post-copy">
+                <span className="post-kind">{post.type}</span>
+                <span>{post.caption || 'No caption'}</span>
+                {!data.demo && <span className="open-post">View on Instagram <ArrowUpRight size={14}/></span>}
+              </span>
+            </>
             return <tr key={post.id}>
               <th scope="row">
-                <div className="post-content"><Icon size={18} aria-hidden="true"/>
-                  <div><span className="post-kind">{post.type}</span>
-                    {data.demo ? <span>{text}</span> : <a href={post.url} {...external}>{text} <ArrowUpRight size={14}/></a>}
-                  </div>
-                </div>
+                {data.demo ? <div className="post-content">{preview}</div> :
+                  <a className="post-content" href={post.url} {...external}>{preview}</a>}
               </th>
               <td><time dateTime={post.publishedAt}>{dateTime(post.publishedAt)}</time></td>
               <td><span className="narrow">Likes </span>{count(post.likes)}</td>
@@ -144,7 +167,7 @@ function validSnapshot(value: unknown): value is Snapshot {
     && Array.isArray(d.days) && d.days.every(day => validDate(day.date))
     && Array.isArray(d.observedPosts) && d.observedPosts.every(p => validDate(p.publishedAt))
     && Array.isArray(d.posts) && d.posts.every(p => validDate(p.publishedAt) && Object.hasOwn(typeIcons, p.type)
-      && (d.demo === true || /^https:\/\/www\.instagram\.com\/(p|reel)\/[\w-]+\/$/.test(p.url)))
+      && (d.demo === true || /^https:\/\/www\.instagram\.com\/(p|reel|tv)\/[\w-]+\/$/.test(p.url)))
 }
 
 function App() {

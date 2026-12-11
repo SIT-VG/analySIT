@@ -23,7 +23,9 @@ The default `main` branch contains the starter files only. The `tracker` branch 
 2. It filters the response, deduplicates posts, updates the 90-day series and saves a single file to the club’s independent `data` branch. The GitHub API refuses a non-fast-forward update. Public Git history persists beyond the chart window.
 3. A separate read-only job builds the interface and includes that specific snapshot in the Pages artefact. The deployment job alone can publish Pages. An unsuccessful collection leaves the previous site online.
 
-The sample deployment is restricted to `SIT-VG/analySIT-demo`, with `demo: true` and the synthetic handle `example`. It does not need an Apify secret. Never use this option for a club.
+For previews, the collector writes selected image addresses only to a temporary file outside the checkout. A separate step without the Apify or GitHub token downloads images from Instagram media hosts, rejects redirects and re-encodes the stills as WebP at up to 320 pixels. Only the relative paths enter the snapshot. The workflow passes the resized covers to the Pages job in a one-day artefact. Missing or blocked images leave the original post links usable.
+
+The sample deployment is restricted to `SIT-VG/analySIT-demo`, with `demo: true` and the synthetic handle `example`. It does not need an Apify secret. Never use this option for a club. The sample uses original illustrations from `demo-art` in place of Instagram images and omits external post links.
 
 ## Release checklist
 

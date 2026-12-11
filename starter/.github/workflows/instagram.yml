@@ -20,6 +20,6 @@ jobs:
       contents: write
       pages: write
       id-token: write
-    uses: SIT-VG/analySIT/.github/workflows/tracker.yml@0000000000000000000000000000000000000000 # v1.0.0
+    uses: SIT-VG/analySIT/.github/workflows/tracker.yml@0000000000000000000000000000000000000000 # v1.1.0
     secrets:
       APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
