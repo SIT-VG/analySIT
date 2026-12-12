@@ -4,7 +4,8 @@ on:
   push:
     paths: [config.json, .github/workflows/instagram.yml]
   schedule:
-    - cron: '17 * * * *'
+    - cron: '0 0 * * 1'
+      timezone: 'Asia/Singapore'
   workflow_dispatch:
 
 permissions: {}
@@ -20,6 +21,6 @@ jobs:
       contents: write
       pages: write
       id-token: write
-    uses: SIT-VG/analySIT/.github/workflows/tracker.yml@462948aa0eb02a84059df986d04e3f7774df3b61 # v1.1.0
+    uses: SIT-VG/analySIT/.github/workflows/tracker.yml@8b7370803acb6a902de3677ebef7815a0e9e9a7b # v1.1.1
     secrets:
       APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
