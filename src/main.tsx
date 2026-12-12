@@ -230,7 +230,7 @@ function App() {
             <a className="handle" href={profile + data.handle + '/'} {...external}><Camera/>@{data.handle}<ArrowUpRight size={16}/></a>}
         </div>
         <div role="status" className={message && !message.startsWith('Loaded') ? 'warning' : 'sr'}>{message}</div>
-        {stale && <div className="warning" role="status"><CircleAlert size={18}/>No successful update in the last three hours. Figures may be out of date.</div>}
+        {stale && <div className="warning" role="status"><CircleAlert size={18}/>No successful update in the last eight days. Figures may be out of date.</div>}
         <div className="summary">
           <Latest post={data.posts[0]} now={data.demo ? Date.parse(data.updatedAt) : now} demo={data.demo}/>
           <Stats data={data}/>

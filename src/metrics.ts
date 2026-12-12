@@ -13,7 +13,8 @@ export const shortDate = (iso: string) => short.format(new Date(iso))
 export const calendarDate = (iso: string) => calendar.format(new Date(iso))
 export const dateTime = (iso: string) => full.format(new Date(iso))
 export const dayKey = (ms: number) => new Date(ms + 8 * 3_600_000).toISOString().slice(0,10)
-export const isStale = (updatedAt: string, now: number) => now - Date.parse(updatedAt) >= 10_800_000
+// Allow a day for a delayed weekly run.
+export const isStale = (updatedAt: string, now: number) => now - Date.parse(updatedAt) >= 8 * DAY
 
 export function since(iso: string, now: number) {
   const minutes = Math.max(0, Math.floor((now - Date.parse(iso)) / 60_000))
@@ -36,28 +37,31 @@ export function sortedPosts(posts: Post[], sort: 'newest' | 'oldest' | 'likes' |
 }
 
 // Use UTC midnight for date arithmetic only, after reducing timestamps to Singapore calendar dates.
+const singaporeDay = (iso: string) => Date.parse(dayKey(Date.parse(iso)))
+const mondayOf = (day: number) => day - ((new Date(day).getUTCDay() + 6) % 7) * DAY
+
 export function trends(data: Dashboard, range: number) {
-  const end = Date.parse(dayKey(Date.parse(data.updatedAt)))
-  const start = Math.max(end - (range - 1) * DAY, Date.parse(dayKey(Date.parse(data.trackingSince))))
-  const records = new Map(data.days.map(d => [d.date, d.followers]))
-  const daily = []
-  const weeks = new Map<string, {date: string, end: string, posts: number | null, missing: number}>()
-  for (let ms = start; ms <= end; ms += DAY) {
-    const date = dayKey(ms)
-    daily.push({date, followers: records.get(date) ?? null})
-    const monday = dayKey(ms - ((new Date(ms).getUTCDay() + 6) % 7) * DAY)
-    const group = weeks.get(monday) ?? { date, end: date, posts: null, missing: 0 }
-    group.end = date
-    if (records.has(date)) group.posts ??= 0
-    else group.missing++
-    weeks.set(monday, group)
-  }
+  const end = singaporeDay(data.updatedAt)
+  const start = Math.max(end - (range - 1) * DAY, singaporeDay(data.trackingSince))
+  const daily = data.days.filter(d => d.date >= dayKey(start) && d.date <= dayKey(end))
+  const totals = new Map<number, number>()
   for (const post of data.observedPosts) {
-    const ms = Date.parse(dayKey(Date.parse(post.publishedAt)))
+    const ms = singaporeDay(post.publishedAt)
     if (ms < start || ms > end) continue
-    const monday = dayKey(ms - ((new Date(ms).getUTCDay() + 6) % 7) * DAY)
-    const group = weeks.get(monday)!
-    group.posts = (group.posts ?? 0) + 1
+    const monday = mondayOf(ms)
+    totals.set(monday, (totals.get(monday) ?? 0) + 1)
   }
-  return { daily, weekly: Array.from(weeks.values()) }
+  const checkedWeeks = new Set(daily.map(d => mondayOf(Date.parse(d.date))))
+  const weekly = []
+  for (let monday = mondayOf(start); monday <= end; monday += 7 * DAY) {
+    const from = Math.max(start, monday)
+    const to = Math.min(end, monday + 6 * DAY)
+    // Partial weeks may exclude Monday. A late check still covers its week.
+    const missing = monday >= start && to === monday + 6 * DAY && !checkedWeeks.has(monday)
+    weekly.push({
+      date: dayKey(from), end: dayKey(to), missing,
+      posts: totals.get(monday) ?? (missing ? null : 0),
+    })
+  }
+  return { daily, weekly }
 }

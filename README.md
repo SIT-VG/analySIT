@@ -17,6 +17,8 @@ The demo command writes an ignored sample to `public/dashboard.json` and starts 
 
 ## How a deployment works
 
+The starter schedules one check each Monday at 00:00 Singapore time. The dashboard warns after eight days without a successful update. Existing copies keep their own schedules. To switch an existing copy, update the `schedule` block in `.github/workflows/instagram.yml` to match the [starter workflow](starter/.github/workflows/instagram.yml) and use the weekly tracker release.
+
 The default `main` branch contains the starter files only. The `tracker` branch contains the React interface, collector, reusable workflow and tests. A copy’s workflow pins one commit of the shared repository. The reusable workflow checks out its own code at that revision. It reads the calling repository’s configuration as data and never executes code from the club repository.
 
 1. The collection job validates the handle. An empty handle exits without publishing. The Apify secret is passed only to the live collection step. The collector sends one capped request and checks the returned username, profile visibility and publication dates.

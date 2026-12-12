@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import type { Dashboard, Post } from '../shared/model.ts'
-import { dayKey, isStale, mean, since, sortedPosts, trends } from '../src/metrics.ts'
+import { DAY, dayKey, isStale, mean, since, sortedPosts, trends } from '../src/metrics.ts'
 
 const publishedAt = '2026-07-05T15:59:00Z'
 const base:Post = {id:'sample',publishedAt,type:'Image',likes:0,comments:0,caption:'',url:''}
@@ -13,14 +13,15 @@ const data:Dashboard = {
   observedPosts:[{id:'x',publishedAt},{id:'y',publishedAt:'2026-07-05T16:00:00Z'}],
 }
 
-test('uses Singapore dates, elapsed time and the three-hour warning boundary',()=>{
+test('uses Singapore dates and allows one day for a delayed weekly check',()=>{
   const start = Date.parse(publishedAt)
   assert.equal(dayKey(start),'2026-07-05')
   assert.equal(dayKey(start+60_000),'2026-07-06')
   assert.equal(since(publishedAt,start+1000),'Just now')
   assert.equal(since(publishedAt,start+93_780_000),'1d 2h 3m')
-  assert.equal(isStale(publishedAt,start+10_799_999),false)
-  assert.equal(isStale(publishedAt,start+10_800_000),true)
+  assert.equal(isStale(publishedAt,start+7*DAY),false)
+  assert.equal(isStale(publishedAt,start+8*DAY-1),false)
+  assert.equal(isStale(publishedAt,start+8*DAY),true)
 })
 
 test('averages include real zeros and exclude hidden figures, with hidden figures sorted last',()=>{
@@ -33,14 +34,24 @@ test('averages include real zeros and exclude hidden figures, with hidden figure
   assert.equal(posts[0].id,'sample')
 })
 
-test('Monday starts a new Singapore week, preserving missed days and partial weeks',()=>{
+test('only a full Singapore week without readings counts as missed',()=>{
   const full=trends(data,90)
-  assert.equal(full.daily.length,9)
-  assert.equal(full.daily[1].followers,null)
+  assert.deepEqual(full.daily,data.days)
   assert.deepEqual(full.weekly.map(w=>w.posts),[1,1,0])
-  assert.equal(full.weekly[1].missing,7)
+  assert.deepEqual(full.weekly.map(w=>w.missing),[false,true,false])
   const last=trends({...data,observedPosts:[]},7)
-  assert.equal(last.daily.length,7)
-  assert.deepEqual(last.weekly.map(w=>w.posts),[null,0])
-  assert.deepEqual(trends(data,7).weekly.map(w=>w.posts),[null,0])
+  assert.deepEqual(last.daily,data.days.slice(-1))
+  assert.deepEqual(last.weekly.map(w=>w.posts),[0,0])
+  assert.ok(last.weekly.every(w=>!w.missing))
+})
+
+test('Monday midnight checks do not create six missed readings between updates',()=>{
+  const days = [{date:'2026-07-06',followers:100},{date:'2026-07-13',followers:101}]
+  const snapshot = {...data,trackingSince:'2026-07-05T16:00:00Z',updatedAt:'2026-07-12T16:00:00Z',
+    days,posts:[],observedPosts:[]}
+  const full=trends(snapshot,90)
+  assert.deepEqual(full.daily,days)
+  assert.deepEqual(full.weekly.map(w=>w.posts),[0,0])
+  assert.ok(full.weekly.every(w=>!w.missing))
+  assert.deepEqual(trends({...snapshot,days:days.slice(1)},90).weekly.map(w=>w.posts),[null,0])
 })

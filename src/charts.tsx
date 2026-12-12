@@ -46,6 +46,7 @@ const tooltip = {
 }
 const yAxis = <YAxis {...axis} allowDecimals={false} width={35} tickMargin={8} tickCount={5}/>
 const formatValue = (v: unknown) => typeof v === 'number' ? count(v) : 'Unavailable'
+const readingDate = (time: unknown) => typeof time === 'number' ? shortDate(new Date(time).toISOString()) : ''
 
 export function Trends({data}: {data: Dashboard}) {
   const [range, setRange] = useState(90)
@@ -55,7 +56,8 @@ export function Trends({data}: {data: Dashboard}) {
     return w.date === w.end ? shortDate(w.date) : shortDate(w.date) + ' to ' + shortDate(w.end)
   }
   const validDays = daily.filter(p => p.followers !== null)
-  const missing = weekly.some(w => w.missing > 0)
+  const readings = daily.map(d => ({...d, time: Date.parse(d.date)}))
+  const missing = weekly.some(w => w.missing)
   const first = daily[0]?.date
   const last = daily.at(-1)?.date
   const dates = first && first !== last ? shortDate(first) + ' to ' + shortDate(last!) : 'Tracking since ' + shortDate(data.trackingSince)
@@ -69,11 +71,11 @@ export function Trends({data}: {data: Dashboard}) {
       </div>
     </div>
     <div className="chart-row">
-      <Panel title="Posting frequency" subtitle={'Posts per week · ' + dates}
-        headings={['Week', 'Posts', 'Days missed']}
-        rows={weekly.map((w,i) => [readableWeek(i),count(w.posts),String(w.missing)])}
-        empty={daily.length < 2 && !data.observedPosts.length ? 'New posts will appear here from the start of tracking.' : undefined}
-        note={missing && 'Some days were missed. Weekly totals may be incomplete.'}
+      <Panel title="Posting frequency" subtitle={'Posts per week · ' + shortDate(weekly[0].date) + ' to ' + shortDate(weekly.at(-1)!.end)}
+        headings={['Week', 'Posts']}
+        rows={weekly.map((w,i) => [readableWeek(i),count(w.posts)])}
+        empty={weekly.length === 1 && !data.observedPosts.length ? 'New posts will appear here from the start of tracking.' : undefined}
+        note={missing && 'Some weeks had no checks. Weekly totals may be incomplete.'}
         chart={<ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <BarChart data={weekly} margin={margin} barCategoryGap="22%" title="Posts by week">
             {grid}{yAxis}
@@ -85,12 +87,12 @@ export function Trends({data}: {data: Dashboard}) {
             <Bar name="Posts" dataKey="posts" fill="var(--teal)" maxBarSize={35} radius={radius} isAnimationActive={false}/>
           </BarChart>
         </ResponsiveContainer>}/>
-      <Panel title="Follower growth" subtitle={'Daily followers · ' + dates}
+      <Panel title="Follower growth" subtitle={'Follower counts · ' + dates}
         headings={['Date','Followers']} rows={daily.map(p => [shortDate(p.date),count(p.followers)])}
         empty={validDays.length < 2 ? 'The graph needs follower counts from two different days.' : undefined}
         note={validDays.length >= 2 && daily.length > validDays.length && 'Gaps indicate days without a follower count.'}
         chart={<ResponsiveContainer width="100%" height="100%" minWidth={0}>
-          <AreaChart data={daily} margin={margin} title="Daily followers">
+          <AreaChart data={readings} margin={margin} title="Follower counts by check date">
             <defs><linearGradient id="fill" x1="0" y1="0" x2="0" y2="1">
               <stop offset="0%" stopColor="var(--teal)" stopOpacity={0.19}/>
               <stop offset="100%" stopColor="var(--teal)" stopOpacity={0.015}/>
@@ -98,8 +100,10 @@ export function Trends({data}: {data: Dashboard}) {
             {grid}
             <YAxis {...axis} allowDecimals={false} width={52} tickCount={5} tickMargin={9}
               domain={[(min:number) => Math.max(0,min-2), (max:number) => max+2]} tickFormatter={count}/>
-            <XAxis {...axis} dataKey="date" tickFormatter={shortDate} minTickGap={23} tickMargin={10} height={32}/>
-            <Tooltip {...tooltip} formatter={formatValue} labelFormatter={v => shortDate(String(v))}/>
+            <XAxis {...axis} dataKey="time" type="number" domain={['dataMin','dataMax']}
+              ticks={readings.map(d => d.time)} interval="preserveStartEnd" tickFormatter={readingDate}
+              minTickGap={23} tickMargin={10} height={32}/>
+            <Tooltip {...tooltip} formatter={formatValue} labelFormatter={readingDate}/>
             <Area name="Followers" dataKey="followers" type="linear" stroke="var(--teal)" strokeWidth={2.5}
               fill="url(#fill)" dot={daily.length <= 7 || daily.length !== validDays.length ? {r: 2, fill:'var(--teal)'} : false}
               activeDot={{r:4}} connectNulls={false} isAnimationActive={false}/>
