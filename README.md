@@ -1,6 +1,6 @@
 # analySIT tracker source
 
-Created by the **Vanguard from the Sports pillar** for SIT clubs. For a club dashboard, [use the blank template](https://github.com/SIT-VG/analySIT) and its setup guide. The [sample site](https://sit-vg.github.io/analySIT-demo/) uses synthetic data only.
+To set up an Instagram dashboard for your SIT club, [use the blank template](https://github.com/SIT-VG/analySIT) and its setup guide.
 
 ## Local development
 
@@ -34,6 +34,6 @@ The sample deployment is restricted to `SIT-VG/analySIT-demo`, with `demo: true`
 1. Work on `tracker`. Run tests and a clean production build. Verify both desktop and phone layouts. Check that no secrets or real club data appear in tracked files.
 2. Push `tracker` and confirm that **Test the tracker** passes. Tag the tested commit with a new semantic version such as `v1.0.1` and publish release notes. Do not move an existing release.
 3. Use `node scripts/starter.ts v1.0.1 <empty-directory>` to render the starter files from a clean checkout of the tagged commit. It resolves the tag to a full commit hash and replaces the marker in the starter workflow. Review the changes against `main` before committing them. Keep the template handle blank.
-4. Update the demonstration copy to the same release. Confirm that its public site loads and that the workflow has written a new data snapshot. Clubs receive version proposals through Dependabot. Changes to the starter files themselves need separate migration instructions for existing copies.
+4. Update the private demo to the same release. Run `npm run demo` on the tagged commit to check the sample dashboard locally. Clubs receive version proposals through Dependabot. Changes to the starter files themselves need separate migration instructions for existing copies.
 
 The configuration and data model are shared between versions. If a change breaks compatibility, include a tested migration and rollback instructions before release.

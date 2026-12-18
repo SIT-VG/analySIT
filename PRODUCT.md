@@ -6,7 +6,7 @@ product
 
 ## Users and purpose
 
-SIT club XCO members check posting activity between sessions on a phone or review the same figures on a laptop during a committee meeting. Each public dashboard represents one club. A Vanguard maintains the versioned tracker and each club approves its own updates.
+SIT club XCO members check posting activity between sessions on a phone or review the same figures on a laptop during a committee meeting. Each public dashboard represents one club. Each club approves its own tracker updates.
 
 ## Design principles
 
