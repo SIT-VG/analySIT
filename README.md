@@ -2,9 +2,9 @@
 
 Check when your club last posted on Instagram, compare engagement across recent posts and follow posting frequency and follower growth. Select a thumbnail or **View on Instagram** to open the original post in a new tab. Each club has its own public GitHub Pages site.
 
-Created by the **Vanguard from the Sports pillar**. This template has no affiliation with any individual club.
+This template has no affiliation with any individual club.
 
-[View the sample dashboard](https://sit-vg.github.io/analySIT-demo/) · [Create a club repository](https://github.com/SIT-VG/analySIT/generate) · [Tracker source](https://github.com/SIT-VG/analySIT/tree/tracker)
+[Create a club repository](https://github.com/SIT-VG/analySIT/generate) · [Tracker source](https://github.com/SIT-VG/analySIT/tree/tracker)
 
 ## Before you start
 
@@ -41,7 +41,7 @@ The **7, 30 and 90 day** controls apply to the activity trends. Use the table bu
 
 The first collection shows available recent posts immediately. It cannot reconstruct earlier follower counts. The service samples up to 12 profile posts at a time, so it can miss posts between checks, releases outside the grid and posts removed before a check. A carousel counts once. Stories, private posts, individual comments and follower lists are excluded.
 
-Carousels show the cover or first image. Videos and Reels use a still image. If an image is missing, the post type icon and Instagram link remain available. The sample dashboard uses illustrations and fictional posts, so it has no external post links.
+Carousels show the cover or first image. Videos and Reels use a still image. If an image is missing, the post type icon and Instagram link remain available.
 
 ## Updates and operating costs
 
